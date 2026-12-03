@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Minerva-Agentic/minerva-teams/schema/team.schema.json",
+  "title": "Minerva data team",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["team_name", "area_code", "subgroup", "purpose", "members"],
+  "properties": {
+    "team_id": {
+      "type": "string",
+      "description": "Stable team id. Leave empty on a new team created by hand; Snowflake assigns one on merge."
+    },
+    "team_name": {
+      "type": "string",
+      "pattern": "^(FOOD|SPEC|AGT|CORP)_[A-Z0-9]+(_[A-Z0-9]+)*$",
+      "maxLength": 255,
+      "description": "[AREA]_[SUBGROUP]. Must match area_code and subgroup, and the file path teams/<AREA>/<TEAM_NAME>.json."
+    },
+    "area_code": { "type": "string", "enum": ["FOOD", "SPEC", "AGT", "CORP"] },
+    "subgroup": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "purpose": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "request_id": {
+      "type": "string",
+      "description": "Set by the agent for form-created changes. Leave empty in hand-written PRs."
+    },
+    "source": { "type": "string", "enum": ["FORM", "GITHUB", "BULK_LOAD"] },
+    "members": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data_leader", "data_owner", "architect"],
+      "properties": {
+        "data_leader": { "$ref": "#/$defs/email" },
+        "data_owner": { "$ref": "#/$defs/email" },
+        "architect": { "$ref": "#/$defs/email" },
+        "data_engineers": { "$ref": "#/$defs/emailList" },
+        "data_consumers": { "$ref": "#/$defs/emailList" },
+        "data_analysts": { "$ref": "#/$defs/emailList" }
+      }
+    }
+  },
+  "$defs": {
+    "email": {
+      "type": "string",
+      "pattern": "^[a-z]+(-[a-z]+)*_[a-z]+(-[a-z]+)*@cargill\\.com$"
+    },
+    "emailList": {
+      "type": "array",
+      "maxItems": 15,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/email" }
+    }
+  }
+}
