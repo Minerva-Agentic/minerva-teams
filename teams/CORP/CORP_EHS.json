@@ -4,13 +4,15 @@
   "area_code": "CORP",
   "subgroup": "EHS",
   "purpose": "This is the Minerva migration team for EHS.",
-  "request_id": "0a0f37f9-4006-49fc-ba69-824477e6721f",
-  "source": "FORM",
+  "request_id": "",
+  "source": "GITHUB",
   "members": {
     "data_leader": "brian_sykes@cargill.com",
     "data_owner": "shashank_punj@cargill.com",
     "architect": "vinod_pilley@cargill.com",
-    "data_engineers": [],
+    "data_engineers": [
+      "test_engineer@cargill.com"
+    ],
     "data_consumers": [],
     "data_analysts": []
   }
