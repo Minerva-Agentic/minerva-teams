@@ -7,13 +7,10 @@
   "request_id": "",
   "source": "GITHUB",
   "members": {
-    "data_leader": "brian_sykes@cargill.com",
-    "data_owner": "shashank_punj@cargill.com",
-    "architect": "vinod_pilley@cargill.com",
-    "data_engineers": [
-      "jamaal_smith@cargill.com",
-      "test_engineer@cargill.com"
-    ],
+    "data_leader": "jamaal_smith@cargill.com",
+    "data_owner": "jamaal_smith@cargill.com",
+    "architect": "jamaal_smith@cargill.com",
+    "data_engineers": [],
     "data_consumers": [],
     "data_analysts": []
   }
