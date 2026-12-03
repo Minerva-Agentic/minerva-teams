@@ -1,0 +1,4 @@
+{
+  "_comment": "Test-only addresses allowed outside the firstname_lastname@cargill.com rule. Keep this list tiny.",
+  "allowed": ["jdsmithwes@protonmail.com"]
+}
