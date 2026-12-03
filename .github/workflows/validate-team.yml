@@ -1,0 +1,45 @@
+name: validate-teams
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: validate-teams-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate team files
+        run: python scripts/validate_teams.py
+
+  # Team creation by the agent merges itself, but only after validation passes.
+  automerge-agent:
+    needs: validate
+    if: >-
+      github.event_name == 'pull_request' &&
+      startsWith(github.head_ref, 'agent/') &&
+      contains(github.event.pull_request.labels.*.name, 'agent-created')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Squash-merge agent PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh pr merge "$PR" --repo "$REPO" --squash --delete-branch \
+            --subject "$(gh pr view "$PR" --repo "$REPO" --json title -q .title) (#$PR)"
