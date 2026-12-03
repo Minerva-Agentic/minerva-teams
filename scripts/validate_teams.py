@@ -27,6 +27,12 @@ SINGLES = ("data_leader", "data_owner", "architect")
 LISTS = ("data_engineers", "data_consumers", "data_analysts")
 TOP_KEYS = {"team_id", "team_name", "area_code", "subgroup", "purpose", "request_id", "source", "members"}
 MAX_PER_ROLE = 15
+_TEST_FILE = ROOT / "config" / "test_emails.json"
+TEST_EMAILS = set(json.loads(_TEST_FILE.read_text())["allowed"]) if _TEST_FILE.exists() else set()
+
+
+def email_ok(v) -> bool:
+    return isinstance(v, str) and (bool(EMAIL.match(v)) or v in TEST_EMAILS)
 
 
 def normalize_subgroup(subgroup: str) -> str:
@@ -77,7 +83,7 @@ def check_file(path: Path) -> list[str]:
         v = members.get(role)
         if not v:
             errs.append(f"{rel}: members.{role} is required")
-        elif not isinstance(v, str) or not EMAIL.match(v):
+        elif not email_ok(v):
             errs.append(f"{rel}: members.{role} '{v}' is not firstname_lastname@cargill.com")
     for role in LISTS:
         v = members.get(role, [])
@@ -89,7 +95,7 @@ def check_file(path: Path) -> list[str]:
         if len(set(v)) != len(v):
             errs.append(f"{rel}: members.{role} has duplicates")
         for e in v:
-            if not isinstance(e, str) or not EMAIL.match(e):
+            if not email_ok(e):
                 errs.append(f"{rel}: members.{role} '{e}' is not firstname_lastname@cargill.com")
     return errs
 
