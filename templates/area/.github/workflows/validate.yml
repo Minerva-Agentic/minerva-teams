@@ -1,4 +1,5 @@
-name: validate-teams
+# Managed by Minerva-Agentic/minerva-teams (templates/area). Do not edit in the area repo.
+name: validate-minerva
 
 on:
   pull_request:
@@ -12,7 +13,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: validate-teams-${{ github.event.pull_request.number || github.sha }}
+  group: validate-minerva-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -23,10 +24,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate team files
-        run: python scripts/validate_teams.py
+      - name: Validate teams and data products
+        run: python .minerva/validate_minerva.py .
 
-  # Team creation by the agent merges itself, but only after validation passes.
+  # Changes made by the agent merge themselves, but only after validation passes.
   automerge-agent:
     needs: validate
     if: >-

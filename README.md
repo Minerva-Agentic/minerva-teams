@@ -1,51 +1,33 @@
-# minerva-teams
+# minerva-teams — control repo
 
-The paper trail for Minerva data teams. Every team lives here as one JSON file, and every change to a team arrives as a pull request. The same teams are kept in Snowflake (`MINERVA_AGENTIC.TEAM_SETUP`), and the two can each be used to rebuild the other's history.
+The shared rules for Minerva. Teams and data products no longer live here; they live in one repo per area:
 
-## Layout
+| Area | Code | Repo |
+|---|---|---|
+| Food | `FOOD` | [minerva-food](https://github.com/Minerva-Agentic/minerva-food) |
+| Specialized | `SPEC` | [minerva-spec](https://github.com/Minerva-Agentic/minerva-spec) |
+| Ag&Trade | `AGT` | [minerva-agt](https://github.com/Minerva-Agentic/minerva-agt) |
+| Corporate Functions | `CORP` | [minerva-corp](https://github.com/Minerva-Agentic/minerva-corp) |
+
+## What is here
 
 ```
-teams/<AREA_CODE>/<TEAM_NAME>.json   one file per team
-schema/team.schema.json              the file format
-scripts/validate_teams.py            the rules, run on every PR
-.github/workflows/validate-team.yml  validation + auto-merge for agent PRs
+schema/team.schema.json          team.json format (teams/<TEAM_NAME>/team.json)
+schema/product.schema.json       product.json format (teams/<TEAM_NAME>/products/<PRODUCT>/product.json)
+scripts/validate_minerva.py      the rules, run on every PR in every area repo
+templates/area/                  workflow + PR template copied into each area repo
+config/areas.json                area code -> repo
+config/test_emails.json          test-only addresses allowed outside the Cargill email rule
 ```
 
-Area codes: `FOOD` (Food), `SPEC` (Specialized), `AGT` (Ag&Trade), `CORP` (Corporate Functions).
+Area repos carry a managed copy of the validator, schemas and test list in `.minerva/`. Change the rules here, then re-sync the copies to all four area repos in one PR each.
 
-## Team file
+## Rules in short
 
-```json
-{
-  "team_id": "",
-  "team_name": "FOOD_SUPPLY_CHAIN_ANALYTICS",
-  "area_code": "FOOD",
-  "subgroup": "Supply Chain Analytics",
-  "purpose": "Forecasting and supply chain reporting for Food.",
-  "request_id": "",
-  "source": "GITHUB",
-  "members": {
-    "data_leader": "jane_doe@cargill.com",
-    "data_owner": "john_smith@cargill.com",
-    "architect": "mary-kate_jones@cargill.com",
-    "data_engineers": ["sam_lee@cargill.com"],
-    "data_consumers": [],
-    "data_analysts": []
-  }
-}
-```
+- Team folder = `team_name` = `AREA_CODE` + `_` + subgroup in upper case (non-alphanumerics → `_`).
+- Emails are `firstname_lastname@cargill.com`; leader, owner and architect required; at most 15 per list role.
+- `github_usernames` (optional) maps member emails to GitHub logins for the team's GitHub team.
+- A data product has exactly one owning team; its folder = `product_name` (UPPER_SNAKE_CASE) = Snowflake schema.
+- Confidential and Restricted products need `approval.status: APPROVED` by the team's Data Owner.
 
-Rules: `team_name` is `[AREA_CODE]_[SUBGROUP]` in upper case with non-alphanumerics turned into `_`; emails are `firstname_lastname@cargill.com`; leader, owner and architect are required; at most 15 people in each list role.
-
-## Two ways a team changes
-
-**Agent path (form).** The Team Setup form in n8n saves the team to Snowflake, then opens a PR from an `agent/<request_id>` branch labeled `agent-created`, with `Request-Id` and `Team-Id` trailers in the commit. When `validate-teams` passes, the PR merges itself. On merge, n8n stamps the PR number, URL and commit onto the request in Snowflake.
-
-**Human path (PR).** Edit or add a file under `teams/` on your own branch and open a PR. `validate-teams` must pass. A person reviews and merges. On merge, n8n writes the change to Snowflake with `SOURCE = 'GITHUB'`. Deleting a file retires the team (`IS_ACTIVE = FALSE`).
-
-## Rebuilding lineage
-
-- **From Git:** `git log --follow teams/<AREA>/<TEAM_NAME>.json` lists every change to a team; the PR for each commit holds the who and why.
-- **From Snowflake:** `SELECT * FROM MINERVA_AGENTIC.TEAM_SETUP.V_TEAM_LINEAGE WHERE TEAM_ID = '...' ORDER BY EVENT_AT;` lists every event with its request, PR number and commit.
-
-Run the checks locally with `python scripts/validate_teams.py`.
+History before the split (teams under `teams/<AREA>/`) stays in this repo's Git history.

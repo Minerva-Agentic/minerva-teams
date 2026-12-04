@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Minerva-Agentic/minerva-teams/schema/product.schema.json",
+  "title": "Minerva data product",
+  "description": "One data product, owned by exactly one team. Lives at teams/<TEAM_NAME>/products/<PRODUCT_NAME>/product.json. Snowflake schema: <TEAM_NAME>_DB.<PRODUCT_NAME>.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "product_name",
+    "team_name",
+    "display_name",
+    "description",
+    "owner",
+    "classification"
+  ],
+  "properties": {
+    "product_id": {
+      "type": "string",
+      "description": "Stable id. Leave empty in a hand-written PR; Snowflake assigns one on merge."
+    },
+    "product_name": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]+(_[A-Z0-9]+)*$",
+      "maxLength": 200,
+      "description": "UPPER_SNAKE_CASE; equals the folder name and the Snowflake schema name."
+    },
+    "full_name": {
+      "type": "string",
+      "description": "<TEAM_NAME>__<PRODUCT_NAME>"
+    },
+    "team_name": {
+      "type": "string",
+      "description": "The single owning team (the folder the product sits in)."
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "business_purpose": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "owner": {
+      "type": "string",
+      "description": "Product owner, firstname_lastname@cargill.com"
+    },
+    "classification": {
+      "type": "string",
+      "enum": [
+        "Public",
+        "Internal",
+        "Confidential",
+        "Restricted"
+      ]
+    },
+    "domain": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "source_systems": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "output_ports": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "refresh_sla": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "consumers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Consuming teams or people. Consumers never own the product."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "REGISTERED",
+        "PROVISIONED",
+        "PENDING_APPROVAL",
+        "RETIRED"
+      ]
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "AUTO_APPROVED",
+            "PENDING_APPROVAL",
+            "APPROVED",
+            "REJECTED"
+          ]
+        },
+        "approved_by": {
+          "type": "string"
+        },
+        "approved_at": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "description": "Confidential and Restricted products need status APPROVED by the team's data_owner."
+    },
+    "snowflake": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "database": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "request_id": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "FORM",
+        "GITHUB"
+      ]
+    }
+  }
+}

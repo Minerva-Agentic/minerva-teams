@@ -4,7 +4,13 @@
   "title": "Minerva data team",
   "type": "object",
   "additionalProperties": false,
-  "required": ["team_name", "area_code", "subgroup", "purpose", "members"],
+  "required": [
+    "team_name",
+    "area_code",
+    "subgroup",
+    "purpose",
+    "members"
+  ],
   "properties": {
     "team_id": {
       "type": "string",
@@ -14,27 +20,74 @@
       "type": "string",
       "pattern": "^(FOOD|SPEC|AGT|CORP)_[A-Z0-9]+(_[A-Z0-9]+)*$",
       "maxLength": 255,
-      "description": "[AREA]_[SUBGROUP]. Must match area_code and subgroup, and the file path teams/<AREA>/<TEAM_NAME>.json."
+      "description": "[AREA]_[SUBGROUP]. Must match area_code, subgroup and the folder teams/<TEAM_NAME>/."
     },
-    "area_code": { "type": "string", "enum": ["FOOD", "SPEC", "AGT", "CORP"] },
-    "subgroup": { "type": "string", "minLength": 1, "maxLength": 200 },
-    "purpose": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "area_code": {
+      "type": "string",
+      "enum": [
+        "FOOD",
+        "SPEC",
+        "AGT",
+        "CORP"
+      ]
+    },
+    "subgroup": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
     "request_id": {
       "type": "string",
       "description": "Set by the agent for form-created changes. Leave empty in hand-written PRs."
     },
-    "source": { "type": "string", "enum": ["FORM", "GITHUB", "BULK_LOAD"] },
+    "source": {
+      "type": "string",
+      "enum": [
+        "FORM",
+        "GITHUB",
+        "BULK_LOAD"
+      ]
+    },
     "members": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["data_leader", "data_owner", "architect"],
+      "required": [
+        "data_leader",
+        "data_owner",
+        "architect"
+      ],
       "properties": {
-        "data_leader": { "$ref": "#/$defs/email" },
-        "data_owner": { "$ref": "#/$defs/email" },
-        "architect": { "$ref": "#/$defs/email" },
-        "data_engineers": { "$ref": "#/$defs/emailList" },
-        "data_consumers": { "$ref": "#/$defs/emailList" },
-        "data_analysts": { "$ref": "#/$defs/emailList" }
+        "data_leader": {
+          "$ref": "#/$defs/email"
+        },
+        "data_owner": {
+          "$ref": "#/$defs/email"
+        },
+        "architect": {
+          "$ref": "#/$defs/email"
+        },
+        "data_engineers": {
+          "$ref": "#/$defs/emailList"
+        },
+        "data_consumers": {
+          "$ref": "#/$defs/emailList"
+        },
+        "data_analysts": {
+          "$ref": "#/$defs/emailList"
+        }
+      }
+    },
+    "github_usernames": {
+      "type": "object",
+      "description": "Optional: team member email -> GitHub username. Used to add the person to the team's GitHub team (only if they are already in the Minerva-Agentic org).",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$"
       }
     }
   },
@@ -47,7 +100,10 @@
       "type": "array",
       "maxItems": 15,
       "uniqueItems": true,
-      "items": { "$ref": "#/$defs/email" }
+      "items": {
+        "$ref": "#/$defs/email"
+      }
     }
-  }
+  },
+  "description": "One Minerva team. Lives at teams/<TEAM_NAME>/team.json in its area repo (minerva-food, minerva-spec, minerva-agt, minerva-corp)."
 }

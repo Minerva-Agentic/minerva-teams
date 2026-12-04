@@ -1,0 +1,18 @@
+{
+  "FOOD": {
+    "name": "Food",
+    "repo": "minerva-food"
+  },
+  "SPEC": {
+    "name": "Specialized",
+    "repo": "minerva-spec"
+  },
+  "AGT": {
+    "name": "Ag&Trade",
+    "repo": "minerva-agt"
+  },
+  "CORP": {
+    "name": "Corporate Functions",
+    "repo": "minerva-corp"
+  }
+}
